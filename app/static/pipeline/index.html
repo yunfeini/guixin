@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>归心 B 端混合检索重排一体化管线</title>
+    <link rel="stylesheet" href="/pipeline/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="command-bar">
+        <div class="brand-block">
+          <span class="status-dot"></span>
+          <div>
+            <h1>归心 B 端混合检索重排一体化管线</h1>
+            <p>PostgreSQL GIN / pgvector HNSW / RRF / Cross-Encoder</p>
+          </div>
+        </div>
+        <div class="latency-strip" aria-label="pipeline telemetry">
+          <span id="runState">READY</span>
+          <span id="profileId">PROFILE: --</span>
+          <span id="elapsedMs">0MS</span>
+        </div>
+      </header>
+
+      <section class="query-console" aria-label="HR search command">
+        <input
+          id="queryInput"
+          value="需要一个能在高并发下处理 Redis 分布式死锁的后端，不限语言"
+          autocomplete="off"
+        />
+        <button id="runButton" type="button">
+          <span class="button-pulse"></span>
+          发起指令
+        </button>
+      </section>
+
+      <section class="pipeline-grid">
+        <article class="stage stage-parser" data-stage="parser">
+          <div class="stage-head">
+            <span class="stage-index">01</span>
+            <h2>Query Parser Agent</h2>
+            <span class="stage-state">STANDBY</span>
+          </div>
+          <div class="parser-layout">
+            <div>
+              <h3>硬标签</h3>
+              <div id="tagOutput" class="tag-bank"></div>
+            </div>
+            <div>
+              <h3>1024D Target Vector</h3>
+              <div id="vectorGrid" class="vector-grid" aria-label="1024 dimensional vector preview"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="stage stage-recall" data-stage="recall">
+          <div class="stage-head">
+            <span class="stage-index">02</span>
+            <h2>双轨并发召回层</h2>
+            <span class="stage-state">STANDBY</span>
+          </div>
+          <div class="recall-lanes">
+            <div class="lane sparse-lane">
+              <div class="lane-orbit"></div>
+              <h3>PostgreSQL GIN / BM25</h3>
+              <ul id="sparseList" class="rank-list"></ul>
+            </div>
+            <div class="lane dense-lane">
+              <div class="radar-orbit">
+                <span></span><span></span><span></span>
+              </div>
+              <h3>pgvector HNSW / Cosine</h3>
+              <ul id="denseList" class="rank-list"></ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="stage stage-rrf" data-stage="rrf">
+          <div class="stage-head">
+            <span class="stage-index">03</span>
+            <h2>RRF 倒数秩融合层</h2>
+            <span class="stage-state">STANDBY</span>
+          </div>
+          <div class="formula-panel">
+            <span>RRF(d)</span>
+            <strong>=</strong>
+            <span>Σ wᵢ / (60 + rankᵢ)</span>
+          </div>
+          <div class="fusion-stream">
+            <div class="stream-line stream-left"></div>
+            <div class="stream-node">TOP 50</div>
+            <div class="stream-line stream-right"></div>
+          </div>
+          <ul id="rrfList" class="rank-list compact"></ul>
+        </article>
+
+        <article class="stage stage-cross" data-stage="cross">
+          <div class="stage-head">
+            <span class="stage-index">04</span>
+            <h2>Cross-Encoder 重排层</h2>
+            <span class="stage-state">STANDBY</span>
+          </div>
+          <div id="heatmap" class="heatmap"></div>
+          <ul id="rerankReasons" class="reason-list"></ul>
+        </article>
+
+        <article class="stage stage-final" data-stage="final">
+          <div class="stage-head">
+            <span class="stage-index">05</span>
+            <h2>Top 3 精准候选人</h2>
+            <span class="stage-state">STANDBY</span>
+          </div>
+          <div id="candidateCards" class="candidate-grid"></div>
+        </article>
+      </section>
+    </main>
+    <script src="/pipeline/app.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guixin.local/schemas/geek-certification-report.schema.json",
+  "title": "Guixin L9 Geek Certification Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "issued_at",
+    "candidate",
+    "assessment",
+    "certification",
+    "radar",
+    "ability_matrix",
+    "battlefield_evidence",
+    "xrag_challenges",
+    "anti_fraud",
+    "frontend_rendering"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "l9-geek-cert-report/v1"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^gcr_[a-f0-9]{24}$"
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_id", "display_name", "role_code", "role_name", "seniority_signal"],
+      "properties": {
+        "candidate_id": {"type": "string"},
+        "display_name": {"type": "string", "minLength": 1},
+        "role_code": {"type": "string", "minLength": 1},
+        "role_name": {"type": "string", "minLength": 1},
+        "seniority_signal": {
+          "type": "string",
+          "enum": ["junior", "mid", "senior", "staff_plus"]
+        },
+        "dominant_language": {"type": ["string", "null"]},
+        "verified_skill_tags": {
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "scenario_id", "scenario_title", "mode", "state", "timebox_minutes"],
+      "properties": {
+        "run_id": {"type": "string", "format": "uuid"},
+        "scenario_id": {"type": "string", "minLength": 1},
+        "scenario_title": {"type": "string", "minLength": 1},
+        "mode": {"type": "string", "enum": ["sandbox_code", "interview_prd"]},
+        "state": {"type": "string", "enum": ["CERTIFIED", "FALLBACK_CERTIFIED"]},
+        "timebox_minutes": {"type": "integer", "minimum": 1, "maximum": 180},
+        "agent_latency_ms": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "certification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overall_score", "combat_confidence", "recommendation_tier", "reranker_payload"],
+      "properties": {
+        "overall_score": {"type": "number", "minimum": 0, "maximum": 1},
+        "combat_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "recommendation_tier": {
+          "type": "string",
+          "enum": ["S", "A", "B", "C", "LOW_EVIDENCE"]
+        },
+        "reranker_payload": {"type": "string", "minLength": 1, "maxLength": 700},
+        "risk_flags": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "radar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scale", "axes"],
+      "properties": {
+        "scale": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max"],
+          "properties": {
+            "min": {"type": "number", "const": 0},
+            "max": {"type": "number", "const": 1}
+          }
+        },
+        "axes": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["axis_id", "label", "score", "weight", "evidence_count"],
+            "properties": {
+              "axis_id": {"type": "string", "minLength": 1},
+              "label": {"type": "string", "minLength": 1},
+              "score": {"type": "number", "minimum": 0, "maximum": 1},
+              "weight": {"type": "number", "minimum": 0, "maximum": 1},
+              "evidence_count": {"type": "integer", "minimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "ability_matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vector_version", "layers", "top_atoms"],
+      "properties": {
+        "vector_version": {"type": "string", "minLength": 1},
+        "layers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["macro_32", "family_128", "atom_1024"],
+          "properties": {
+            "macro_32": {"$ref": "#/$defs/vectorLayer"},
+            "family_128": {"$ref": "#/$defs/vectorLayer"},
+            "atom_1024": {"$ref": "#/$defs/vectorLayer"}
+          }
+        },
+        "top_atoms": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/atomScore"},
+          "minItems": 1
+        }
+      }
+    },
+    "battlefield_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "kind", "summary", "linked_atom_ids", "confidence"],
+        "properties": {
+          "evidence_id": {"type": "string", "minLength": 1},
+          "kind": {
+            "type": "string",
+            "enum": ["task", "code_diff", "runtime_log", "judge_rationale", "candidate_answer"]
+          },
+          "summary": {"type": "string", "minLength": 1},
+          "linked_atom_ids": {
+            "type": "array",
+            "items": {"type": "integer", "minimum": 1, "maximum": 1024},
+            "uniqueItems": true
+          },
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "xrag_challenges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["trigger", "injection", "question", "severity", "target_atom_ids"],
+        "properties": {
+          "trigger": {"type": "string", "minLength": 1},
+          "injection": {"type": "string", "minLength": 1},
+          "question": {"type": "string", "minLength": 1},
+          "severity": {"type": "string", "enum": ["medium", "high", "critical"]},
+          "target_atom_ids": {
+            "type": "array",
+            "items": {"type": "integer", "minimum": 1, "maximum": 1024}
+          }
+        }
+      }
+    },
+    "anti_fraud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signature", "signature_algorithm", "verification_id", "ledger_hash", "source_trace"],
+      "properties": {
+        "signature": {"type": "string", "minLength": 12},
+        "signature_algorithm": {"type": "string", "enum": ["sha256-run-scenario-evidence-v1"]},
+        "verification_id": {
+          "type": "string",
+          "pattern": "^verify_[a-f0-9]{32}$"
+        },
+        "ledger_hash": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "source_trace": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["run_id", "scenario_id", "agent_trace_count", "event_count"],
+          "properties": {
+            "run_id": {"type": "string", "format": "uuid"},
+            "scenario_id": {"type": "string", "minLength": 1},
+            "agent_trace_count": {"type": "integer", "minimum": 1},
+            "event_count": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    },
+    "frontend_rendering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["theme", "default_view", "sections"],
+      "properties": {
+        "theme": {"type": "string", "enum": ["ops_dark", "audit_light"]},
+        "default_view": {"type": "string", "enum": ["radar", "evidence", "timeline"]},
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["summary", "radar", "ability_matrix", "battlefield", "xrag", "anti_fraud"]
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vectorLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension", "non_zero_count", "coverage", "top_indices"],
+      "properties": {
+        "dimension": {"type": "integer", "enum": [32, 128, 1024]},
+        "non_zero_count": {"type": "integer", "minimum": 0},
+        "coverage": {"type": "number", "minimum": 0, "maximum": 1},
+        "top_indices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["index", "score"],
+            "properties": {
+              "index": {"type": "integer", "minimum": 1, "maximum": 1024},
+              "score": {"type": "number", "minimum": 0, "maximum": 1}
+            }
+          }
+        }
+      }
+    },
+    "atomScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["atom_id", "ability_name", "score", "weight", "rationale"],
+      "properties": {
+        "atom_id": {"type": "integer", "minimum": 1, "maximum": 1024},
+        "ability_name": {"type": "string", "minLength": 1},
+        "score": {"type": "number", "minimum": 0, "maximum": 1},
+        "weight": {"type": "number", "minimum": 0, "maximum": 1},
+        "rationale": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
+

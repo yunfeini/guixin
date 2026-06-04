@@ -1,0 +1,647 @@
+{
+  "sandbox": {
+    "run_id": "1c21eb00-8095-4ddc-ab53-d0875cb0aee5",
+    "state": "CERTIFIED",
+    "candidate_dna": {
+      "candidate_name": "张三",
+      "role_code": "ai_backend_l9",
+      "seniority_signal": "senior",
+      "dominant_language": "Golang",
+      "target_atom_ids": [
+        42,
+        145,
+        188,
+        231,
+        377,
+        512,
+        777
+      ],
+      "evidence": [
+        {
+          "atom_id": 42,
+          "ability_name": "goroutine_concurrency_control",
+          "evidence": "主导 Golang 高并发 RPC 服务",
+          "confidence": 0.7
+        },
+        {
+          "atom_id": 145,
+          "ability_name": "redis_distributed_locking",
+          "evidence": "处理过 Redis 主从切换导致的锁续约异常",
+          "confidence": 0.85
+        },
+        {
+          "atom_id": 377,
+          "ability_name": "degradation_and_fallback",
+          "evidence": "简历提到故障降级",
+          "confidence": 0.55
+        },
+        {
+          "atom_id": 512,
+          "ability_name": "observability_slo_debugging",
+          "evidence": "简历提到链路追踪",
+          "confidence": 0.55
+        },
+        {
+          "atom_id": 777,
+          "ability_name": "llm_context_engineering",
+          "evidence": "大模型网关建设",
+          "confidence": 0.6
+        }
+      ],
+      "risk_flags": [
+        "故障降级和链路追踪仅有提及，缺乏具体设计细节",
+        "缺少幂等重试和RPC超时预算的经验",
+        "大模型网关建设未体现LLM上下文工程",
+        "Redis锁续约异常不等同于死锁处理"
+      ]
+    },
+    "battlefield": {
+      "scenario_id": "sharkrpc-lock-renewal-001",
+      "title": "SharkRPC锁续约死锁与AI上下文污染",
+      "mode": "sandbox_code",
+      "private_blueprint": {
+        "background": "我们是一个AI推理平台，使用内部RPC框架SharkRPC（基于gRPC扩展）。推理节点通过Redis分布式锁（Redlock变体）控制并发度，每个推理请求在进入节点前先获取锁，锁续约通过后台goroutine每2秒续约一次（TTL 5秒）。最近Redis发生主从切换，导致部分锁续约丢失，锁提前过期，多个goroutine同时进入推理，引发内存OOM和部分请求超时。同时，大模型推理上下文窗口（2048 token）被多个goroutine共享，导致上下文错乱，模型输出异常。已有机器的访问日志和链路追踪数据（Dapper风格）。",
+        "key_constraints": [
+          "不能修改SharkRPC框架核心代码",
+          "Redis集群不可靠，未来可能再次发生切换",
+          "推理请求有严格的SLO：P99 200ms",
+          "需要兼容现有客户端，不能改变协议"
+        ],
+        "hidden_defects": [
+          "锁续约goroutine没有处理Redis连接异常",
+          "幂等性缺失：同一请求可能被重试多次执行推理",
+          "RPC超时设置不合理：客户端5秒超时，但推理有时需3秒，导致重试风暴",
+          "上下文窗口没有隔离，多个goroutine直接写入同一个预填充缓冲区"
+        ],
+        "success_criteria": [
+          "定位锁续约丢失根因，并给出最小修复方案",
+          "设计幂等重试机制，确保同一请求最多执行一次推理",
+          "设计RPC超时预算和降级策略，避免重试风暴",
+          "增加观测指标，包括锁续约成功率、重试率、上下文污染计数",
+          "给出LLM上下文隔离方案，防止数据交叉"
+        ]
+      },
+      "tasks": [
+        "定位锁续约丢失的代码缺陷，并给出修复方案（展示关键代码）",
+        "设计一个幂等令牌机制，确保推理请求在重试时只执行一次，考虑Redis异常场景",
+        "基于SharkRPC的拦截器，设计超时预算和快速失败降级策略，写出核心逻辑",
+        "为上述方案设计可观测指标（Metrics和Tracing），并写出一个关键告警规则（PromQL）",
+        "分析当前LLM上下文窗口共享问题，提出隔离方案并评估对延迟的影响"
+      ],
+      "ability_weights": [
+        {
+          "atom_id": 42,
+          "ability_name": "goroutine_concurrency_control",
+          "weight": 0.12
+        },
+        {
+          "atom_id": 145,
+          "ability_name": "redis_distributed_locking",
+          "weight": 0.15
+        },
+        {
+          "atom_id": 188,
+          "ability_name": "idempotent_retry_design",
+          "weight": 0.18
+        },
+        {
+          "atom_id": 231,
+          "ability_name": "rpc_timeout_budgeting",
+          "weight": 0.16
+        },
+        {
+          "atom_id": 377,
+          "ability_name": "degradation_and_fallback",
+          "weight": 0.15
+        },
+        {
+          "atom_id": 512,
+          "ability_name": "observability_slo_debugging",
+          "weight": 0.12
+        },
+        {
+          "atom_id": 777,
+          "ability_name": "llm_context_engineering",
+          "weight": 0.12
+        }
+      ],
+      "timebox_minutes": 75
+    },
+    "xrag": {
+      "websocket_policy": {
+        "debounce_ms": 1000,
+        "checkpoint_window_minutes": 5,
+        "trigger_sources": [
+          "code_diff",
+          "test_pass",
+          "error_log"
+        ],
+        "max_followups_per_checkpoint": 2
+      },
+      "followups": [
+        {
+          "trigger": "候选人定位锁续约丢失根因完成并给出修复方案",
+          "injection": "模拟 Redis 主节点再次宕机，续约 goroutine 处理了连接异常但未释放原锁，导致死锁",
+          "question": "你的修复方案假设续约 goroutine 能正确处理 Redis 连接断开，但如果断开后重连成功但锁已被其他节点获取，你的代码怎么处理？给出关键代码片段和 error handling。",
+          "target_atom_ids": [
+            145,
+            188,
+            377
+          ],
+          "severity": "high"
+        },
+        {
+          "trigger": "候选人设计幂等令牌机制，假设 Redis 正常",
+          "injection": "模拟网络分区导致 Redis 集群完全不可用，幂等令牌写入失败",
+          "question": "当 Redis 完全不可用时，你的幂等令牌怎么保证不重复执行？考虑 client token 和预生成 token 策略。",
+          "target_atom_ids": [
+            188,
+            231,
+            512
+          ],
+          "severity": "critical"
+        },
+        {
+          "trigger": "候选人提出 LLM 上下文隔离方案（如 per-request 缓冲区）",
+          "injection": "数据表明在高并发下，缓冲区复用导致 token 预测错乱",
+          "question": "你的隔离方案增加了上下文拷贝，请评估对 P99 延迟的影响，并用一个微基准测试数据来证明。同时，如果上下文窗口扩大到 4096，你的方案是否可扩展？",
+          "target_atom_ids": [
+            777,
+            42
+          ],
+          "severity": "high"
+        }
+      ],
+      "circuit_breakers": [
+        "token_storm: 如果1分钟内追问次数超过10次，终止所有追问",
+        "repeated_event: 如果候选人连续3次提交完全相同的代码diff，停止追问",
+        "model_timeout: 如果候选人超过30秒未响应，跳过当前追问并继续",
+        "degradation: 如果模型历史回答质量评分低于0.3，降级为简单问答模式"
+      ]
+    },
+    "judge": {
+      "vector_updates": [
+        {
+          "atom_id": 42,
+          "score": 0.55,
+          "rationale": "简历声称主导Golang高并发RPC服务，但缺乏具体设计细节和代码证据，未在沙箱中验证，故不超过0.60。"
+        },
+        {
+          "atom_id": 145,
+          "score": 0.6,
+          "rationale": "简历明确提及处理过Redis主从切换导致的锁续约异常，有一定相关性，但缺乏代码实现和异常处理细节，满分上限0.60。"
+        },
+        {
+          "atom_id": 188,
+          "score": 0.3,
+          "rationale": "简历和证据均未提及幂等重试设计，无任何直接证据，保守给分。"
+        },
+        {
+          "atom_id": 231,
+          "score": 0.3,
+          "rationale": "简历未涉及RPC超时预算设计，无有效证据，保守给分。"
+        },
+        {
+          "atom_id": 377,
+          "score": 0.55,
+          "rationale": "简历提到故障降级但无具体方案和异常处理细节，证据不充分。"
+        },
+        {
+          "atom_id": 512,
+          "score": 0.55,
+          "rationale": "简历提到链路追踪但未涉及SLO调试和可观测性指标设计，证据不足。"
+        },
+        {
+          "atom_id": 777,
+          "score": 0.5,
+          "rationale": "简历提到大模型网关建设但未体现LLM上下文工程具体实践，内容笼统。"
+        }
+      ],
+      "verified_skills": [],
+      "reranker_payload": "张三：Golang高并发RPC服务经验，处理过Redis主从切换锁续约异常，提及故障降级和链路追踪，参与大模型网关建设。缺乏幂等重试、RPC超时预算具体设计。风险：故障降级和链路追踪仅有提及，Redis锁续约异常不等同于死锁处理。",
+      "radar": [
+        {
+          "axis": "goroutine_concurrency_control",
+          "score": 0.55,
+          "weight": 0.12
+        },
+        {
+          "axis": "redis_distributed_locking",
+          "score": 0.6,
+          "weight": 0.15
+        },
+        {
+          "axis": "idempotent_retry_design",
+          "score": 0.3,
+          "weight": 0.18
+        },
+        {
+          "axis": "rpc_timeout_budgeting",
+          "score": 0.3,
+          "weight": 0.16
+        },
+        {
+          "axis": "degradation_and_fallback",
+          "score": 0.55,
+          "weight": 0.15
+        },
+        {
+          "axis": "observability_slo_debugging",
+          "score": 0.55,
+          "weight": 0.12
+        },
+        {
+          "axis": "llm_context_engineering",
+          "score": 0.5,
+          "weight": 0.12
+        }
+      ],
+      "combat_confidence": 0.3,
+      "anti_fraud_signature": "run_id=1c21eb00-8095-4ddc-ab53-d0875cb0aee5;scenario_id=sharkrpc-lock-renewal-001;atom_ids=[42,145,188,231,377,512,777];evidence_summary=简历仅有提及，缺乏具体设计验证"
+    },
+    "events": [
+      {
+        "state": "PROVISIONING",
+        "message": "Loaded role schema and started Candidate DNA extraction.",
+        "created_at": "2026-06-04T12:07:20.981932Z",
+        "metadata": {}
+      },
+      {
+        "state": "PROVISIONING",
+        "message": "Candidate DNA extracted and validated.",
+        "created_at": "2026-06-04T12:07:40.513668Z",
+        "metadata": {
+          "target_atom_count": 7
+        }
+      },
+      {
+        "state": "COMBAT_ACTIVE",
+        "message": "Private battlefield scenario generated.",
+        "created_at": "2026-06-04T12:07:55.964313Z",
+        "metadata": {
+          "scenario_id": "sharkrpc-lock-renewal-001"
+        }
+      },
+      {
+        "state": "COMBAT_ACTIVE",
+        "message": "X-RAG follow-up policy and injections prepared.",
+        "created_at": "2026-06-04T12:08:10.059409Z",
+        "metadata": {
+          "followup_count": 3
+        }
+      },
+      {
+        "state": "EVALUATING",
+        "message": "Oracle Judge started controlled scoring.",
+        "created_at": "2026-06-04T12:08:10.059419Z",
+        "metadata": {}
+      },
+      {
+        "state": "CERTIFIED",
+        "message": "Oracle output validated and sandbox run certified.",
+        "created_at": "2026-06-04T12:08:29.815871Z",
+        "metadata": {
+          "signature": "run_id=1c21eb00-8095-4ddc-ab53-d0875cb0aee5;scenario_id=sharkrpc-lock-renewal-001;atom_ids=[42,145,188,231,377,512,777];evidence_summary=简历仅有提及，缺乏具体设计验证"
+        }
+      }
+    ],
+    "traces": [
+      {
+        "agent_name": "ingestion",
+        "latency_ms": 19659,
+        "mock_mode": false,
+        "warnings": []
+      },
+      {
+        "agent_name": "battlefield",
+        "latency_ms": 15861,
+        "mock_mode": false,
+        "warnings": []
+      },
+      {
+        "agent_name": "xrag",
+        "latency_ms": 14751,
+        "mock_mode": false,
+        "warnings": []
+      },
+      {
+        "agent_name": "oracle_judge",
+        "latency_ms": 19946,
+        "mock_mode": false,
+        "warnings": []
+      }
+    ]
+  },
+  "search": {
+    "query_text": "需要一个能在高并发下处理 Redis 分布式死锁的后端，不限语言",
+    "extracted_tags": [
+      "高并发",
+      "Redis",
+      "死锁",
+      "后端",
+      "分布式"
+    ],
+    "l1_vec32": [
+      {
+        "candidate_id": "cand_001",
+        "rank": 1,
+        "score": 0.9961538461538462
+      },
+      {
+        "candidate_id": "cand_002",
+        "rank": 2,
+        "score": 0.9923076923076923
+      },
+      {
+        "candidate_id": "cand_003",
+        "rank": 3,
+        "score": 0.9884615384615385
+      },
+      {
+        "candidate_id": "cand_004",
+        "rank": 4,
+        "score": 0.9846153846153847
+      },
+      {
+        "candidate_id": "cand_005",
+        "rank": 5,
+        "score": 0.9807692307692307
+      },
+      {
+        "candidate_id": "cand_006",
+        "rank": 6,
+        "score": 0.9769230769230769
+      },
+      {
+        "candidate_id": "cand_007",
+        "rank": 7,
+        "score": 0.9730769230769231
+      },
+      {
+        "candidate_id": "cand_008",
+        "rank": 8,
+        "score": 0.9692307692307692
+      },
+      {
+        "candidate_id": "cand_009",
+        "rank": 9,
+        "score": 0.9653846153846154
+      },
+      {
+        "candidate_id": "cand_010",
+        "rank": 10,
+        "score": 0.9615384615384616
+      },
+      {
+        "candidate_id": "cand_011",
+        "rank": 11,
+        "score": 0.9576923076923077
+      },
+      {
+        "candidate_id": "cand_012",
+        "rank": 12,
+        "score": 0.9538461538461538
+      }
+    ],
+    "l2_vec128": [
+      {
+        "candidate_id": "cand_003",
+        "rank": 1,
+        "score": 0.9928571428571429
+      },
+      {
+        "candidate_id": "cand_004",
+        "rank": 2,
+        "score": 0.9857142857142858
+      },
+      {
+        "candidate_id": "cand_005",
+        "rank": 3,
+        "score": 0.9785714285714285
+      },
+      {
+        "candidate_id": "cand_006",
+        "rank": 4,
+        "score": 0.9714285714285714
+      },
+      {
+        "candidate_id": "cand_007",
+        "rank": 5,
+        "score": 0.9642857142857143
+      },
+      {
+        "candidate_id": "cand_008",
+        "rank": 6,
+        "score": 0.9571428571428572
+      },
+      {
+        "candidate_id": "cand_001",
+        "rank": 7,
+        "score": 0.95
+      },
+      {
+        "candidate_id": "cand_002",
+        "rank": 8,
+        "score": 0.9428571428571428
+      },
+      {
+        "candidate_id": "cand_009",
+        "rank": 9,
+        "score": 0.9357142857142857
+      },
+      {
+        "candidate_id": "cand_010",
+        "rank": 10,
+        "score": 0.9285714285714286
+      },
+      {
+        "candidate_id": "cand_011",
+        "rank": 11,
+        "score": 0.9214285714285715
+      },
+      {
+        "candidate_id": "cand_012",
+        "rank": 12,
+        "score": 0.9142857142857143
+      }
+    ],
+    "l3_vec1024": [
+      {
+        "candidate_id": "cand_002",
+        "rank": 1,
+        "score": 0.99
+      },
+      {
+        "candidate_id": "cand_001",
+        "rank": 2,
+        "score": 0.98
+      },
+      {
+        "candidate_id": "cand_008",
+        "rank": 3,
+        "score": 0.97
+      },
+      {
+        "candidate_id": "cand_007",
+        "rank": 4,
+        "score": 0.96
+      },
+      {
+        "candidate_id": "cand_006",
+        "rank": 5,
+        "score": 0.95
+      },
+      {
+        "candidate_id": "cand_005",
+        "rank": 6,
+        "score": 0.94
+      },
+      {
+        "candidate_id": "cand_004",
+        "rank": 7,
+        "score": 0.9299999999999999
+      },
+      {
+        "candidate_id": "cand_003",
+        "rank": 8,
+        "score": 0.92
+      },
+      {
+        "candidate_id": "cand_009",
+        "rank": 9,
+        "score": 0.91
+      },
+      {
+        "candidate_id": "cand_010",
+        "rank": 10,
+        "score": 0.9
+      },
+      {
+        "candidate_id": "cand_011",
+        "rank": 11,
+        "score": 0.89
+      },
+      {
+        "candidate_id": "cand_012",
+        "rank": 12,
+        "score": 0.88
+      }
+    ],
+    "sparse_text": [
+      {
+        "candidate_id": "cand_007",
+        "rank": 1,
+        "score": 0.8099999999999999
+      },
+      {
+        "candidate_id": "cand_002",
+        "rank": 2,
+        "score": 0.7999999999999999
+      },
+      {
+        "candidate_id": "cand_014",
+        "rank": 3,
+        "score": 0.7899999999999999
+      },
+      {
+        "candidate_id": "cand_009",
+        "rank": 4,
+        "score": 0.7799999999999999
+      },
+      {
+        "candidate_id": "cand_021",
+        "rank": 5,
+        "score": 0.7699999999999999
+      }
+    ],
+    "fused_top": [
+      {
+        "candidate_id": "cand_002",
+        "rank": 1,
+        "score": 0.01587901
+      },
+      {
+        "candidate_id": "cand_007",
+        "rank": 2,
+        "score": 0.01561365
+      },
+      {
+        "candidate_id": "cand_009",
+        "rank": 3,
+        "score": 0.0147192
+      },
+      {
+        "candidate_id": "cand_001",
+        "rank": 4,
+        "score": 0.01264197
+      },
+      {
+        "candidate_id": "cand_003",
+        "rank": 5,
+        "score": 0.01236167
+      },
+      {
+        "candidate_id": "cand_004",
+        "rank": 6,
+        "score": 0.01234616
+      },
+      {
+        "candidate_id": "cand_008",
+        "rank": 7,
+        "score": 0.01234297
+      },
+      {
+        "candidate_id": "cand_005",
+        "rank": 8,
+        "score": 0.01233655
+      },
+      {
+        "candidate_id": "cand_006",
+        "rank": 9,
+        "score": 0.01233282
+      },
+      {
+        "candidate_id": "cand_010",
+        "rank": 10,
+        "score": 0.01142857
+      },
+      {
+        "candidate_id": "cand_011",
+        "rank": 11,
+        "score": 0.01126761
+      },
+      {
+        "candidate_id": "cand_012",
+        "rank": 12,
+        "score": 0.01111111
+      },
+      {
+        "candidate_id": "cand_014",
+        "rank": 13,
+        "score": 0.0031746
+      },
+      {
+        "candidate_id": "cand_021",
+        "rank": 14,
+        "score": 0.00307692
+      }
+    ],
+    "final_top": [
+      {
+        "candidate_id": "cand_007",
+        "rank": 1,
+        "score": 0.055614
+      },
+      {
+        "candidate_id": "cand_002",
+        "rank": 2,
+        "score": 0.045879
+      },
+      {
+        "candidate_id": "cand_009",
+        "rank": 3,
+        "score": 0.044719
+      }
+    ]
+  }
+}

@@ -1,0 +1,456 @@
+{
+  "schema_version": "l9-geek-cert-report/v1",
+  "report_id": "gcr_b6bda5d9c7c5f7c767714f67",
+  "issued_at": "2026-06-04T12:34:03.287189+00:00",
+  "candidate": {
+    "candidate_id": "cand_a10e410eba2f",
+    "display_name": "张三",
+    "role_code": "ai_backend_l9",
+    "role_name": "L9 Certification Role",
+    "seniority_signal": "senior",
+    "dominant_language": "Golang",
+    "verified_skill_tags": []
+  },
+  "assessment": {
+    "run_id": "1c21eb00-8095-4ddc-ab53-d0875cb0aee5",
+    "scenario_id": "sharkrpc-lock-renewal-001",
+    "scenario_title": "SharkRPC锁续约死锁与AI上下文污染",
+    "mode": "sandbox_code",
+    "state": "CERTIFIED",
+    "timebox_minutes": 75,
+    "agent_latency_ms": {
+      "ingestion": 19659,
+      "battlefield": 15861,
+      "xrag": 14751,
+      "oracle_judge": 19946
+    }
+  },
+  "certification": {
+    "overall_score": 0.4665,
+    "combat_confidence": 0.3,
+    "recommendation_tier": "LOW_EVIDENCE",
+    "reranker_payload": "张三：Golang高并发RPC服务经验，处理过Redis主从切换锁续约异常，提及故障降级和链路追踪，参与大模型网关建设。缺乏幂等重试、RPC超时预算具体设计。风险：故障降级和链路追踪仅有提及，Redis锁续约异常不等同于死锁处理。",
+    "risk_flags": [
+      "故障降级和链路追踪仅有提及，缺乏具体设计细节",
+      "缺少幂等重试和RPC超时预算的经验",
+      "大模型网关建设未体现LLM上下文工程",
+      "Redis锁续约异常不等同于死锁处理"
+    ]
+  },
+  "radar": {
+    "scale": {
+      "min": 0,
+      "max": 1
+    },
+    "axes": [
+      {
+        "axis_id": "radar_01",
+        "label": "goroutine_concurrency_control",
+        "score": 0.55,
+        "weight": 0.12,
+        "evidence_count": 1
+      },
+      {
+        "axis_id": "radar_02",
+        "label": "redis_distributed_locking",
+        "score": 0.6,
+        "weight": 0.15,
+        "evidence_count": 1
+      },
+      {
+        "axis_id": "radar_03",
+        "label": "idempotent_retry_design",
+        "score": 0.3,
+        "weight": 0.18,
+        "evidence_count": 1
+      },
+      {
+        "axis_id": "radar_04",
+        "label": "rpc_timeout_budgeting",
+        "score": 0.3,
+        "weight": 0.16,
+        "evidence_count": 1
+      },
+      {
+        "axis_id": "radar_05",
+        "label": "degradation_and_fallback",
+        "score": 0.55,
+        "weight": 0.15,
+        "evidence_count": 1
+      },
+      {
+        "axis_id": "radar_06",
+        "label": "observability_slo_debugging",
+        "score": 0.55,
+        "weight": 0.12,
+        "evidence_count": 1
+      },
+      {
+        "axis_id": "radar_07",
+        "label": "llm_context_engineering",
+        "score": 0.5,
+        "weight": 0.12,
+        "evidence_count": 1
+      }
+    ]
+  },
+  "ability_matrix": {
+    "vector_version": "l9-v1:sharkrpc-lock-renewal-001",
+    "layers": {
+      "macro_32": {
+        "dimension": 32,
+        "non_zero_count": 7,
+        "coverage": 0.21875,
+        "top_indices": [
+          {
+            "index": 17,
+            "score": 0.6
+          },
+          {
+            "index": 10,
+            "score": 0.55
+          },
+          {
+            "index": 25,
+            "score": 0.55
+          },
+          {
+            "index": 32,
+            "score": 0.55
+          },
+          {
+            "index": 9,
+            "score": 0.5
+          },
+          {
+            "index": 28,
+            "score": 0.3
+          },
+          {
+            "index": 7,
+            "score": 0.3
+          }
+        ]
+      },
+      "family_128": {
+        "dimension": 128,
+        "non_zero_count": 7,
+        "coverage": 0.05469,
+        "top_indices": [
+          {
+            "index": 17,
+            "score": 0.6
+          },
+          {
+            "index": 42,
+            "score": 0.55
+          },
+          {
+            "index": 121,
+            "score": 0.55
+          },
+          {
+            "index": 128,
+            "score": 0.55
+          },
+          {
+            "index": 9,
+            "score": 0.5
+          },
+          {
+            "index": 60,
+            "score": 0.3
+          },
+          {
+            "index": 103,
+            "score": 0.3
+          }
+        ]
+      },
+      "atom_1024": {
+        "dimension": 1024,
+        "non_zero_count": 7,
+        "coverage": 0.00684,
+        "top_indices": [
+          {
+            "index": 145,
+            "score": 0.6
+          },
+          {
+            "index": 42,
+            "score": 0.55
+          },
+          {
+            "index": 377,
+            "score": 0.55
+          },
+          {
+            "index": 512,
+            "score": 0.55
+          },
+          {
+            "index": 777,
+            "score": 0.5
+          },
+          {
+            "index": 188,
+            "score": 0.3
+          },
+          {
+            "index": 231,
+            "score": 0.3
+          }
+        ]
+      }
+    },
+    "top_atoms": [
+      {
+        "atom_id": 145,
+        "ability_name": "redis_distributed_locking",
+        "score": 0.6,
+        "weight": 0.15,
+        "rationale": "简历明确提及处理过Redis主从切换导致的锁续约异常，有一定相关性，但缺乏代码实现和异常处理细节，满分上限0.60。"
+      },
+      {
+        "atom_id": 42,
+        "ability_name": "goroutine_concurrency_control",
+        "score": 0.55,
+        "weight": 0.12,
+        "rationale": "简历声称主导Golang高并发RPC服务，但缺乏具体设计细节和代码证据，未在沙箱中验证，故不超过0.60。"
+      },
+      {
+        "atom_id": 377,
+        "ability_name": "degradation_and_fallback",
+        "score": 0.55,
+        "weight": 0.15,
+        "rationale": "简历提到故障降级但无具体方案和异常处理细节，证据不充分。"
+      },
+      {
+        "atom_id": 512,
+        "ability_name": "observability_slo_debugging",
+        "score": 0.55,
+        "weight": 0.12,
+        "rationale": "简历提到链路追踪但未涉及SLO调试和可观测性指标设计，证据不足。"
+      },
+      {
+        "atom_id": 777,
+        "ability_name": "llm_context_engineering",
+        "score": 0.5,
+        "weight": 0.12,
+        "rationale": "简历提到大模型网关建设但未体现LLM上下文工程具体实践，内容笼统。"
+      },
+      {
+        "atom_id": 188,
+        "ability_name": "idempotent_retry_design",
+        "score": 0.3,
+        "weight": 0.18,
+        "rationale": "简历和证据均未提及幂等重试设计，无任何直接证据，保守给分。"
+      },
+      {
+        "atom_id": 231,
+        "ability_name": "rpc_timeout_budgeting",
+        "score": 0.3,
+        "weight": 0.16,
+        "rationale": "简历未涉及RPC超时预算设计，无有效证据，保守给分。"
+      }
+    ]
+  },
+  "battlefield_evidence": [
+    {
+      "evidence_id": "task_01",
+      "kind": "task",
+      "summary": "定位锁续约丢失的代码缺陷，并给出修复方案（展示关键代码）",
+      "linked_atom_ids": [
+        42,
+        145,
+        188,
+        231,
+        377,
+        512,
+        777
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "task_02",
+      "kind": "task",
+      "summary": "设计一个幂等令牌机制，确保推理请求在重试时只执行一次，考虑Redis异常场景",
+      "linked_atom_ids": [
+        42,
+        145,
+        188,
+        231,
+        377,
+        512,
+        777
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "task_03",
+      "kind": "task",
+      "summary": "基于SharkRPC的拦截器，设计超时预算和快速失败降级策略，写出核心逻辑",
+      "linked_atom_ids": [
+        42,
+        145,
+        188,
+        231,
+        377,
+        512,
+        777
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "task_04",
+      "kind": "task",
+      "summary": "为上述方案设计可观测指标（Metrics和Tracing），并写出一个关键告警规则（PromQL）",
+      "linked_atom_ids": [
+        42,
+        145,
+        188,
+        231,
+        377,
+        512,
+        777
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "task_05",
+      "kind": "task",
+      "summary": "分析当前LLM上下文窗口共享问题，提出隔离方案并评估对延迟的影响",
+      "linked_atom_ids": [
+        42,
+        145,
+        188,
+        231,
+        377,
+        512,
+        777
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "judge_42",
+      "kind": "judge_rationale",
+      "summary": "简历声称主导Golang高并发RPC服务，但缺乏具体设计细节和代码证据，未在沙箱中验证，故不超过0.60。",
+      "linked_atom_ids": [
+        42
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "judge_145",
+      "kind": "judge_rationale",
+      "summary": "简历明确提及处理过Redis主从切换导致的锁续约异常，有一定相关性，但缺乏代码实现和异常处理细节，满分上限0.60。",
+      "linked_atom_ids": [
+        145
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "judge_188",
+      "kind": "judge_rationale",
+      "summary": "简历和证据均未提及幂等重试设计，无任何直接证据，保守给分。",
+      "linked_atom_ids": [
+        188
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "judge_231",
+      "kind": "judge_rationale",
+      "summary": "简历未涉及RPC超时预算设计，无有效证据，保守给分。",
+      "linked_atom_ids": [
+        231
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "judge_377",
+      "kind": "judge_rationale",
+      "summary": "简历提到故障降级但无具体方案和异常处理细节，证据不充分。",
+      "linked_atom_ids": [
+        377
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "judge_512",
+      "kind": "judge_rationale",
+      "summary": "简历提到链路追踪但未涉及SLO调试和可观测性指标设计，证据不足。",
+      "linked_atom_ids": [
+        512
+      ],
+      "confidence": 0.3
+    },
+    {
+      "evidence_id": "judge_777",
+      "kind": "judge_rationale",
+      "summary": "简历提到大模型网关建设但未体现LLM上下文工程具体实践，内容笼统。",
+      "linked_atom_ids": [
+        777
+      ],
+      "confidence": 0.3
+    }
+  ],
+  "xrag_challenges": [
+    {
+      "trigger": "候选人定位锁续约丢失根因完成并给出修复方案",
+      "injection": "模拟 Redis 主节点再次宕机，续约 goroutine 处理了连接异常但未释放原锁，导致死锁",
+      "question": "你的修复方案假设续约 goroutine 能正确处理 Redis 连接断开，但如果断开后重连成功但锁已被其他节点获取，你的代码怎么处理？给出关键代码片段和 error handling。",
+      "target_atom_ids": [
+        145,
+        188,
+        377
+      ],
+      "severity": "high"
+    },
+    {
+      "trigger": "候选人设计幂等令牌机制，假设 Redis 正常",
+      "injection": "模拟网络分区导致 Redis 集群完全不可用，幂等令牌写入失败",
+      "question": "当 Redis 完全不可用时，你的幂等令牌怎么保证不重复执行？考虑 client token 和预生成 token 策略。",
+      "target_atom_ids": [
+        188,
+        231,
+        512
+      ],
+      "severity": "critical"
+    },
+    {
+      "trigger": "候选人提出 LLM 上下文隔离方案（如 per-request 缓冲区）",
+      "injection": "数据表明在高并发下，缓冲区复用导致 token 预测错乱",
+      "question": "你的隔离方案增加了上下文拷贝，请评估对 P99 延迟的影响，并用一个微基准测试数据来证明。同时，如果上下文窗口扩大到 4096，你的方案是否可扩展？",
+      "target_atom_ids": [
+        777,
+        42
+      ],
+      "severity": "high"
+    }
+  ],
+  "anti_fraud": {
+    "signature": "run_id=1c21eb00-8095-4ddc-ab53-d0875cb0aee5;scenario_id=sharkrpc-lock-renewal-001;atom_ids=[42,145,188,231,377,512,777];evidence_summary=简历仅有提及，缺乏具体设计验证",
+    "signature_algorithm": "sha256-run-scenario-evidence-v1",
+    "verification_id": "verify_b6bda5d9c7c5f7c767714f672c96e2f6",
+    "ledger_hash": "sha256:f5afbcf7c7f5bdf18130edc7776ea6512d31d20e280e2c87a70e1e401169751a",
+    "source_trace": {
+      "run_id": "1c21eb00-8095-4ddc-ab53-d0875cb0aee5",
+      "scenario_id": "sharkrpc-lock-renewal-001",
+      "agent_trace_count": 4,
+      "event_count": 6
+    }
+  },
+  "frontend_rendering": {
+    "theme": "ops_dark",
+    "default_view": "radar",
+    "sections": [
+      "summary",
+      "radar",
+      "ability_matrix",
+      "battlefield",
+      "xrag",
+      "anti_fraud"
+    ]
+  }
+}

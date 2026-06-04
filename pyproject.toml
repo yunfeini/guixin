@@ -1,0 +1,20 @@
+[project]
+name = "guixin-l9-sandbox"
+version = "0.1.0"
+description = "FastAPI sandbox framework for Guixin L9 dynamic assessment agents."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110.0",
+    "openai>=1.0.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "uvicorn>=0.27.0",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pyright]
+pythonVersion = "3.11"
+typeCheckingMode = "basic"
+
